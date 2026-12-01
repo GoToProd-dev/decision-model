@@ -14,7 +14,8 @@ subq-snap-latest); subq-savant-* are text models and are rejected by
 /systemone.
 
   --ids   print one model id per line instead of the JSON
-Env: SUBQ_DECISION_MODEL_API_KEY (or SUBQ_API_KEY), SUBQ_BASE_URL
+Env: key from CLAUDE_PLUGIN_OPTION_SUBQ_API_KEY, SUBQ_DECISION_MODEL_API_KEY
+     or SUBQ_API_KEY (first set wins), SUBQ_BASE_URL
 EOF2
 }
 

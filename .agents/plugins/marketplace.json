@@ -1,0 +1,20 @@
+{
+  "name": "gotoprod-dev",
+  "interface": {
+    "displayName": "GoToProd"
+  },
+  "plugins": [
+    {
+      "name": "subq-decision-model",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

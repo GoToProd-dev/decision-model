@@ -1,5 +1,5 @@
 ---
-name: decision-model
+name: subq-decision-model
 description: Decision model (SubQ Snap) via SubQ's Decisions API - typed yes/no, choice and score answers with probabilities over text, JSON, a document's text or up to 4 images. Use when an agent needs a cheap typed judgment instead of free text (classify, gate, rank, check a claim, pre-screen a screenshot), when a task names SubQ or its API key, or when a SubQ call fails.
 ---
 
@@ -9,13 +9,15 @@ SubQ Snap reads a **state** (a string, a JSON object/array, or a document's extr
 
 ## The key
 
-The scripts read the key from the environment: `SUBQ_DECISION_MODEL_API_KEY`, or `SUBQ_API_KEY` as a fallback. They never put it in a URL or argument. Where the key lives is up to the user (a shell export, a `.env` file, a secrets manager); if it is not already set, ask them how to load it, then pass it for that command only, for example:
+The scripts read the key from the environment, first set wins: `CLAUDE_PLUGIN_OPTION_SUBQ_API_KEY` (the Claude Code plugin's "SubQ API key" option: Claude Code keeps it in the system credential store, and the plugin's session-start hook exports it to Bash commands), then `SUBQ_DECISION_MODEL_API_KEY`, then `SUBQ_API_KEY`. They never put it in a URL or argument.
+
+Exit 3 with "no API key" means none is set. In Claude Code with this plugin, ask the user to set it in `/plugin` > Installed > this plugin > **Configure options**, then start a new session. Elsewhere, where the key lives is up to the user (a shell export, a `.env` file, a secrets manager); ask them how to load it, then pass it for that command only, for example:
 
 ```sh
 SUBQ_API_KEY="$(<command that prints the key>)" scripts/ask-yesno.sh ...
 ```
 
-Exit 3 with "no API key" means neither variable is set. Never print the key, write it to a file in the repo, or paste it into a command the user can't see.
+Never ask the user to paste the key into the chat, and never print it, echo a variable that holds it, write it to a file in the repo, or put it in a command the user can't see.
 
 ## What it provides
 

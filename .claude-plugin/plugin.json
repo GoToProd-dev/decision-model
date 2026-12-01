@@ -1,10 +1,48 @@
 {
-  "name": "decision-model",
+  "name": "subq-decision-model",
+  "displayName": "SubQ Snap Decision Model",
   "description": "Agent skill for SubQ Snap, SubQ's Decision model: typed yes/no, choice and score answers with probabilities over text, JSON or images via the Decisions API.",
   "version": "1.0.0",
-  "author": { "name": "GotoProd", "url": "https://github.com/gotoprod-dev" },
-  "homepage": "https://github.com/gotoprod-dev/decision-model",
-  "repository": "https://github.com/gotoprod-dev/decision-model",
+  "author": {
+    "name": "GotoProd",
+    "url": "https://github.com/GoToProd-dev"
+  },
+  "homepage": "https://github.com/GoToProd-dev/subq-decision-model",
+  "repository": "https://github.com/GoToProd-dev/subq-decision-model",
   "license": "MIT",
-  "keywords": ["subq", "subq-snap", "decision-model", "classification", "skill"]
+  "keywords": [
+    "subq",
+    "subq-snap",
+    "subq-decision-model",
+    "classification",
+    "skill"
+  ],
+  "network": {
+    "hosts": [
+      "api.subq.ai"
+    ]
+  },
+  "userConfig": {
+    "subq_api_key": {
+      "type": "string",
+      "title": "SubQ API key",
+      "description": "Your SubQ API key (sk-...). Stored in your system's secure credential store and passed to the skill's scripts as an environment variable, never shown to Claude. Leave empty to use SUBQ_DECISION_MODEL_API_KEY or SUBQ_API_KEY from your environment instead.",
+      "sensitive": true
+    }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/subq-key-env.sh"
+            ]
+          }
+        ]
+      }
+    ]
+  }
 }

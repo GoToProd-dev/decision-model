@@ -1,5 +1,5 @@
 {
-  "name": "decision-model-skill",
+  "name": "subq-decision-model",
   "private": true,
   "type": "module",
   "scripts": {

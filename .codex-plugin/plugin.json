@@ -1,0 +1,22 @@
+{
+  "name": "subq-decision-model",
+  "version": "1.0.0",
+  "description": "Agent skill for SubQ Snap, SubQ's Decision model: typed yes/no, choice and score answers with probabilities over text, JSON or images via the Decisions API.",
+  "author": { "name": "GoToProd", "url": "https://github.com/GoToProd-dev" },
+  "homepage": "https://github.com/GoToProd-dev/subq-decision-model",
+  "repository": "https://github.com/GoToProd-dev/subq-decision-model",
+  "license": "MIT",
+  "keywords": ["subq", "subq-snap", "subq-decision-model", "classification", "skill"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "SubQ Snap Decision Model",
+    "shortDescription": "Typed answers with odds",
+    "longDescription": "Calls SubQ Snap, SubQ's Decision model, through the Decisions API for cheap typed judgments: yes/no probabilities, a choice among named options, or a score on ordered levels, over text, JSON, a document's extracted text or up to 4 images. Use it to classify, gate, rank, check a claim against a source or pre-screen a screenshot. It writes no free text. Needs a SubQ API key in SUBQ_DECISION_MODEL_API_KEY or SUBQ_API_KEY, plus bash, curl, jq and base64.",
+    "developerName": "GoToProd",
+    "category": "Developer Tools",
+    "capabilities": [],
+    "websiteURL": "https://github.com/GoToProd-dev/subq-decision-model",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}

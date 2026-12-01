@@ -1,17 +1,20 @@
-// The decision-model skill's bash cURL wrappers (skills/decision-model/scripts/)
+// The subq-decision-model skill's bash cURL wrappers (skills/subq-decision-model/scripts/)
 // against a stub SubQ Decisions API on 127.0.0.1: the bodies the ask-* builders send,
-// the key kept out of argv and URLs, images, exit codes 1/2/3, and the retry policy.
+// the key kept out of argv and URLs, images, exit codes 1/2/3, and the retry policy;
+// plus the Claude Code plugin's SessionStart hook that hands the userConfig key to them.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "decision-model", "scripts");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SCRIPTS = join(ROOT, "skills", "subq-decision-model", "scripts");
+const HOOK = join(ROOT, "hooks", "subq-key-env.sh");
 const KEY = "sk-test-decision-0123456789";
 const has = (cmd: string) => spawnSync("sh", ["-c", `command -v ${cmd}`]).status === 0;
 const skip = has("curl") && has("jq") && has("base64") ? false : "needs curl, jq and base64";
@@ -71,12 +74,16 @@ function workdir(t: T) {
 type Run = { status: number | null; stdout: string; stderr: string };
 
 function run(script: string, args: string[], env: Record<string, string | undefined>, stdin?: string): Promise<Run> {
+  return runBash([join(SCRIPTS, script), ...args], env, stdin);
+}
+
+function runBash(argv: string[], env: Record<string, string | undefined>, stdin?: string): Promise<Run> {
   const base: NodeJS.ProcessEnv = { ...process.env };
-  for (const k of Object.keys(base)) if (k.startsWith("SUBQ_")) delete base[k];
+  for (const k of Object.keys(base)) if (k.startsWith("SUBQ_") || k.startsWith("CLAUDE_PLUGIN_OPTION_") || k === "CLAUDE_ENV_FILE") delete base[k];
   const merged: NodeJS.ProcessEnv = { ...base, ...env };
   for (const [k, v] of Object.entries(merged)) if (v === undefined) delete merged[k];
   return new Promise((resolve) => {
-    const child = spawn("bash", [join(SCRIPTS, script), ...args], { env: merged });
+    const child = spawn("bash", argv, { env: merged });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (d) => (stdout += d));
@@ -280,6 +287,48 @@ test("a missing key exits 3 without sending; SUBQ_API_KEY is the fallback", { sk
   assert.equal(s.seen[0].authorization, "Bearer sk-test-fallback");
 });
 
+test("the plugin's userConfig key (CLAUDE_PLUGIN_OPTION_SUBQ_API_KEY) wins over both env vars and stays out of argv", { skip }, async (t) => {
+  const s = await setup(t);
+  const plugin = "sk-test-plugin-option-0123";
+  const res = await run("ask-yesno.sh", ["--state", "x", "Q?"], {
+    ...s.env,
+    CLAUDE_PLUGIN_OPTION_SUBQ_API_KEY: plugin,
+    SUBQ_API_KEY: "sk-test-fallback",
+  });
+  assert.equal(res.status, 0, res.stderr);
+  assert.equal(s.seen[0].authorization, `Bearer ${plugin}`);
+  assert.ok(!s.argvLog().includes(plugin), "the key never appears in curl's argv");
+  assert.ok(!`${res.stdout}${res.stderr}`.includes(plugin));
+
+  // Empty counts as unset: the next variable is used.
+  const empty = await run("ask-yesno.sh", ["--state", "x", "Q?"], { ...s.env, CLAUDE_PLUGIN_OPTION_SUBQ_API_KEY: "" });
+  assert.equal(empty.status, 0, empty.stderr);
+  assert.equal(s.seen[1].authorization, `Bearer ${KEY}`);
+});
+
+test("the SessionStart hook writes the key to CLAUDE_ENV_FILE as a quoted export, prints nothing, and skips when unset", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "subq-hook-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const envFile = join(dir, "session-env.sh");
+  const tricky = "sk-test-'quote' $HOME `id` \\";
+  const res = await runBash([HOOK], { CLAUDE_ENV_FILE: envFile, CLAUDE_PLUGIN_OPTION_SUBQ_API_KEY: tricky }, "{}");
+  assert.equal(res.status, 0, res.stderr);
+  assert.equal(res.stdout, "", "a SessionStart hook's stdout reaches Claude's context");
+  assert.equal(res.stderr, "");
+  assert.equal(statSync(envFile).mode & 0o077, 0, "the env file is private to the user");
+  const sourced = spawnSync("bash", ["-c", `source "${envFile}"; printf %s "$CLAUDE_PLUGIN_OPTION_SUBQ_API_KEY"`], { encoding: "utf8", env: { PATH: process.env.PATH } });
+  assert.equal(sourced.stdout, tricky, "sourcing the file restores the exact key and runs nothing");
+
+  const none = join(dir, "none.sh");
+  const unset = await runBash([HOOK], { CLAUDE_ENV_FILE: none }, "{}");
+  assert.equal(unset.status, 0);
+  assert.equal(unset.stdout, "");
+  assert.ok(!existsSync(none), "no key, no file");
+  const noEnvFile = await runBash([HOOK], { CLAUDE_PLUGIN_OPTION_SUBQ_API_KEY: tricky }, "{}");
+  assert.equal(noEnvFile.status, 0);
+  assert.equal(noEnvFile.stdout + noEnvFile.stderr, "");
+});
+
 test("429 and 5xx are retried until a 2xx; the retry budget is SUBQ_MAX_RETRIES", { skip }, async (t) => {
   const s = await setup(t, [{ status: 429, body: { detail: "slow down" } }, { status: 503 }, { status: 200, body: ANSWER }]);
   const res = await run("ask-yesno.sh", ["--state", "x", "Q?"], { ...s.env, SUBQ_MAX_RETRIES: "3" });
@@ -336,7 +385,7 @@ test("every script answers --help with exit 0 and documents the retry env", { sk
 
 // GitHub's ubuntu runners ship shellcheck; locally it is optional.
 test("the scripts pass shellcheck", { skip: has("shellcheck") ? false : "shellcheck not on PATH" }, () => {
-  const scripts = ["_lib.sh", "decide.sh", "ask-yesno.sh", "ask-choice.sh", "ask-score.sh", "ask-many.sh", "list-models.sh"];
+  const scripts = ["_lib.sh", "decide.sh", "ask-yesno.sh", "ask-choice.sh", "ask-score.sh", "ask-many.sh", "list-models.sh", HOOK];
   const res = spawnSync("shellcheck", ["-x", ...scripts], { cwd: SCRIPTS, encoding: "utf8" });
   assert.equal(res.status, 0, res.stdout + res.stderr);
 });

@@ -19,7 +19,8 @@ accepts can be sent. Reads the body from BODY.json, or stdin if "-" or omitted.
 
 Prints the response JSON on stdout. On non-2xx prints "HTTP <status>" and the
 "detail" object on stderr and exits 1. Retries 429/5xx with backoff.
-Env: SUBQ_DECISION_MODEL_API_KEY (or SUBQ_API_KEY), SUBQ_BASE_URL,
+Env: key from CLAUDE_PLUGIN_OPTION_SUBQ_API_KEY, SUBQ_DECISION_MODEL_API_KEY
+     or SUBQ_API_KEY (first set wins), SUBQ_BASE_URL,
      SUBQ_MODEL, SUBQ_MAX_RETRIES (3), SUBQ_RETRY_BASE_SECONDS (1),
      SUBQ_TIMEOUT (120)
 

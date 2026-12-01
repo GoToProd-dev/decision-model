@@ -5,9 +5,11 @@
 # Shared helpers for the SubQ Decisions scripts. Sourced, not executed.
 # Depends only on bash, curl, jq, base64 (and coreutils: mktemp, wc, od, tr).
 #
-# Environment:
-#   SUBQ_DECISION_MODEL_API_KEY  API key (preferred)
-#   SUBQ_API_KEY                 API key (fallback)
+# Environment (the key is read from the first one set):
+#   CLAUDE_PLUGIN_OPTION_SUBQ_API_KEY  API key from the Claude Code plugin's
+#                                      userConfig (set by hooks/subq-key-env.sh)
+#   SUBQ_DECISION_MODEL_API_KEY        API key
+#   SUBQ_API_KEY                       API key (fallback)
 #   SUBQ_BASE_URL                default https://api.subq.ai/v1
 #   SUBQ_MODEL                   default subq-snap-1.2
 #   SUBQ_MAX_RETRIES             retries on 429/5xx, default 3
@@ -38,9 +40,9 @@ subq_need_deps() {
 
 # Sets SUBQ_KEY_ (never printed).
 subq_load_key() {
-  SUBQ_KEY_="${SUBQ_DECISION_MODEL_API_KEY:-${SUBQ_API_KEY:-}}"
+  SUBQ_KEY_="${CLAUDE_PLUGIN_OPTION_SUBQ_API_KEY:-${SUBQ_DECISION_MODEL_API_KEY:-${SUBQ_API_KEY:-}}}"
   if [[ -z "$SUBQ_KEY_" ]]; then
-    SUBQ_EXIT=3 subq_die "no API key: set SUBQ_DECISION_MODEL_API_KEY (or SUBQ_API_KEY)"
+    SUBQ_EXIT=3 subq_die "no API key: set SUBQ_DECISION_MODEL_API_KEY (or SUBQ_API_KEY), or the Claude Code plugin's SubQ API key option"
   fi
 }
 
@@ -191,7 +193,8 @@ Other:
   --model ID          default $SUBQ_MODEL or subq-snap-1.2
   --answer            print only .answers (not model/usage)
   --dry-run           print the request body (images elided) and do not send
-Env: SUBQ_DECISION_MODEL_API_KEY (or SUBQ_API_KEY), SUBQ_BASE_URL,
+Env: key from CLAUDE_PLUGIN_OPTION_SUBQ_API_KEY, SUBQ_DECISION_MODEL_API_KEY
+     or SUBQ_API_KEY (first set wins), SUBQ_BASE_URL,
      SUBQ_MAX_RETRIES (default 3), SUBQ_RETRY_BASE_SECONDS (default 1),
      SUBQ_TIMEOUT (default 120)'
 

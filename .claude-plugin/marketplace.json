@@ -3,11 +3,12 @@
   "description": "GotoProd's agent plugins and skills.",
   "owner": {
     "name": "GotoProd",
-    "url": "https://github.com/gotoprod-dev"
+    "url": "https://github.com/GoToProd-dev"
   },
   "plugins": [
     {
-      "name": "decision-model",
+      "name": "subq-decision-model",
+      "displayName": "SubQ Snap Decision Model",
       "source": "./",
       "description": "Agent skill for SubQ Snap, SubQ's Decision model: typed yes/no, choice and score answers with probabilities via the Decisions API.",
       "version": "1.0.0",
