@@ -1,0 +1,9 @@
+{
+  "name": "decision-model-skill",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.ts"
+  },
+  "engines": { "node": ">=22.18" }
+}
