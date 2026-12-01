@@ -1,4 +1,4 @@
-// The decision-model skill's bash cURL wrappers (scripts/)
+// The decision-model skill's bash cURL wrappers (skills/decision-model/scripts/)
 // against a stub SubQ Decisions API on 127.0.0.1: the bodies the ask-* builders send,
 // the key kept out of argv and URLs, images, exit codes 1/2/3, and the retry policy.
 import { test } from "node:test";
@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..", "scripts");
+const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "decision-model", "scripts");
 const KEY = "sk-test-decision-0123456789";
 const has = (cmd: string) => spawnSync("sh", ["-c", `command -v ${cmd}`]).status === 0;
 const skip = has("curl") && has("jq") && has("base64") ? false : "needs curl, jq and base64";

@@ -12,15 +12,31 @@ Agents use it for cheap typed judgments: classifying, gating, ranking, checking 
 
 ## Install
 
-Clone it into your agent's skills directory, for example for Claude Code:
+The skill is in `skills/decision-model/`. Its scripts need only `bash`, `curl`, `jq` and `base64`.
+
+**Claude Code** (as a plugin, from this repo's marketplace):
 
 ```sh
-git clone git@github.com:abdulwahidgul24085/decision-model.git ~/.claude/skills/decision-model
-# or, per project:
-git clone git@github.com:abdulwahidgul24085/decision-model.git .claude/skills/decision-model
+/plugin marketplace add gotoprod-dev/decision-model
+/plugin install decision-model@gotoprod-dev
 ```
 
-The scripts need only `bash`, `curl`, `jq` and `base64`.
+**Codex** (with the built-in skill installer, or by copying the folder):
+
+```sh
+$skill-installer install https://github.com/gotoprod-dev/decision-model/tree/main/skills/decision-model
+# or
+git clone https://github.com/gotoprod-dev/decision-model.git /tmp/decision-model
+cp -r /tmp/decision-model/skills/decision-model ~/.codex/skills/
+```
+
+**Any agent the [`skills` CLI](https://skills.sh) supports** (Claude Code, Codex, Cursor, and others):
+
+```sh
+npx skills add gotoprod-dev/decision-model
+```
+
+**Manually:** copy `skills/decision-model/` into your agent's skills directory, for example `~/.claude/skills/decision-model` or `.claude/skills/decision-model` in a project.
 
 ## API key
 
@@ -33,7 +49,7 @@ Load it however you keep secrets: a shell export, a `.env` file, 1Password, Infi
 
 ```sh
 export SUBQ_API_KEY=sk-...
-scripts/ask-yesno.sh --state "Short of breath since breakfast." --answer \
+skills/decision-model/scripts/ask-yesno.sh --state "Short of breath since breakfast." --answer \
   --true "Breathing trouble" "Should a nurse see this today?"
 ```
 
@@ -43,10 +59,11 @@ scripts/ask-yesno.sh --state "Short of breath since breakfast." --answer \
 
 | Path | What |
 | --- | --- |
-| `SKILL.md` | The skill the agent reads |
-| `scripts/` | `ask-yesno.sh`, `ask-choice.sh`, `ask-score.sh`, `ask-many.sh`, `decide.sh`, `list-models.sh` (each has `--help`) |
-| `references/` | API contract, question writing, use cases, models, limits, pricing and data retention |
+| `skills/decision-model/SKILL.md` | The skill the agent reads |
+| `skills/decision-model/scripts/` | `ask-yesno.sh`, `ask-choice.sh`, `ask-score.sh`, `ask-many.sh`, `decide.sh`, `list-models.sh` (each has `--help`) |
+| `skills/decision-model/references/` | API contract, question writing, use cases, models, limits, pricing and data retention |
 | `tests/` | Hermetic tests against a stub API on 127.0.0.1 (no real key or network) |
+| `.claude-plugin/` | Claude Code plugin and marketplace manifests |
 
 Optional settings: `SUBQ_MODEL` (default `subq-snap-1.2`), `SUBQ_BASE_URL`, `SUBQ_MAX_RETRIES`, `SUBQ_TIMEOUT`.
 
@@ -55,3 +72,7 @@ Optional settings: `SUBQ_MODEL` (default `subq-snap-1.2`), `SUBQ_BASE_URL`, `SUB
 ```sh
 npm test   # Node >= 22.18; the shellcheck test is skipped if shellcheck isn't installed
 ```
+
+## License
+
+[MIT](LICENSE)

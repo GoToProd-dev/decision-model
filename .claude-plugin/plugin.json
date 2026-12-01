@@ -1,0 +1,10 @@
+{
+  "name": "decision-model",
+  "description": "Agent skill for SubQ Snap, SubQ's Decision model: typed yes/no, choice and score answers with probabilities over text, JSON or images via the Decisions API.",
+  "version": "1.0.0",
+  "author": { "name": "GotoProd", "url": "https://github.com/gotoprod-dev" },
+  "homepage": "https://github.com/gotoprod-dev/decision-model",
+  "repository": "https://github.com/gotoprod-dev/decision-model",
+  "license": "MIT",
+  "keywords": ["subq", "subq-snap", "decision-model", "classification", "skill"]
+}
